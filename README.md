@@ -12,17 +12,11 @@ Hugo's sake and hold templates, assets and configuration rather than Go code.
 ## Usage
 
 ```go
-repo := hugorepo.Repository{Repository: clone} // clone is a *ghrepo.Repository
-
-hugo, err := hugorepo.Install(ctx, "v0.172.0", cacheDir)
-if err != nil {
+if ok, err := hugorepo.IsHugo(clone); err != nil || !ok { // clone is a *ghrepo.Repository
 	return err
 }
-repo.Hugo = hugo
 
-if ok, err := hugorepo.IsHugo(repo); err != nil || !ok {
-	return err
-}
+repo := hugorepo.Repository{Repository: clone} // Hugo: "" runs the hugo on PATH
 
 role, err := repo.Role()                 // hugorepo.RoleModule or hugorepo.RoleTheme
 deps, err := repo.Dependencies()         // go.mod's requires and the config's imports

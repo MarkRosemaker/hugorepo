@@ -71,11 +71,10 @@ v0.172's `source "<path>"` and v0.140's `source file <path>`.
 
 A failed build's error keeps only the `WARN` and `ERROR` lines of its output.
 
-## Installing Hugo
+## Hugo itself
 
-`Install` downloads `hugo_extended_<version>_linux-<arch>.tar.gz` and the
-release's checksums from GitHub, checks the archive's SHA-256 against them,
-and writes the binary to `<dir>/hugo-<version>/hugo` through a temporary file,
-so a failed install leaves nothing behind. A binary already there is reused.
-Hugo publishes archives for Linux; macOS gets an installer package, so
-elsewhere `Install` says to install Hugo another way.
+Nothing here installs Hugo. `go install github.com/gohugoio/hugo@<version>`
+builds a complete one on Linux and macOS alike, WebP encoding included, and
+stamps the version into its build info, so devtool pins and installs it as it
+does its other tools. Hugo's release archives would cover Linux only: macOS
+gets an installer package.

@@ -7,9 +7,9 @@ devtool's roadmap.
 
 Hugo has dropped LibSass, so `toCSS` on SCSS needs Dart Sass on PATH.
 module-css-bundler, which thirteen faetools modules import and both themes
-reach through module-head, fails without it: "TOCSS-DART: … Dart Sass not found". `Install` could fetch
-the pinned Dart Sass release next to Hugo and `BuildCover` put it on the
-build's PATH. Dart Sass's releases publish no checksums, so how a download is
+reach through module-head, fails without it: "TOCSS-DART: … Dart Sass not found". Dart Sass is
+not Go, so `go install` cannot build it: something has to fetch the pinned
+release and `BuildCover` put it on the build's PATH. Dart Sass's releases publish no checksums, so how a download is
 checked needs deciding.
 
 ## Golden files

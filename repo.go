@@ -21,8 +21,7 @@ const ExampleSite = "exampleSite"
 type Repository struct {
 	*ghrepo.Repository
 
-	// Hugo is the hugo binary to run, such as the one [Install] returns. The
-	// one on PATH runs where it is empty.
+	// Hugo is the hugo binary to run. The one on PATH runs where it is empty.
 	Hugo string
 }
 
