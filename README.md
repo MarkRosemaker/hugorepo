@@ -3,9 +3,38 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/MarkRosemaker/hugorepo.svg)](https://pkg.go.dev/github.com/MarkRosemaker/hugorepo) ![Code Coverage](https://img.shields.io/badge/coverage-0%25-red) [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
+Runs Hugo and its module tooling in a GitHub repository opened with
+[ghrepo](https://github.com/MarkRosemaker/ghrepo), as
+[gorepo](https://github.com/MarkRosemaker/gorepo) runs Go's. devtool uses it
+to maintain Hugo modules and themes: repositories that are Go modules for
+Hugo's sake and hold templates, assets and configuration rather than Go code.
+
+## Usage
+
+```go
+repo := hugorepo.Repository{Repository: clone} // clone is a *ghrepo.Repository
+
+hugo, err := hugorepo.Install(ctx, "v0.172.0", cacheDir)
+if err != nil {
+	return err
+}
+repo.Hugo = hugo
+
+if ok, err := repo.IsHugoRepo(); err != nil || !ok {
+	return err
+}
+
+role, err := repo.Role()                 // hugorepo.RoleModule or hugorepo.RoleTheme
+deps, err := repo.Dependencies()         // go.mod's requires and the config's imports
+err = repo.UpdateDependencies(ctx)       // hugo mod get -u ./..., tidy, vendor
+coverage, err := repo.BuildCover(ctx)    // strict build of exampleSite, template coverage
+```
+
 ## Additional Information
 
 - [**Go Reference**](https://pkg.go.dev/github.com/MarkRosemaker/hugorepo): API documentation.
+- [**Architecture**](docs/architecture.md): how the parts fit together.
+- [**Roadmap**](docs/roadmap.md): what is planned and not yet done.
 
 ## Contributing
 
