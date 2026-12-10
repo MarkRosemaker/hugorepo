@@ -2,7 +2,7 @@ package hugorepo
 
 import "testing"
 
-func TestIsHugoRepo(t *testing.T) {
+func TestIsHugo(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
 		files map[string]string
@@ -45,13 +45,13 @@ func TestIsHugoRepo(t *testing.T) {
 		}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := newTestRepo(t, "module-x", tc.files).IsHugoRepo()
+			got, err := IsHugo(newTestRepo(t, "module-x", tc.files))
 			if err != nil {
 				t.Fatal(err)
 			}
 
 			if got != tc.want {
-				t.Errorf("IsHugoRepo() = %v, want %v", got, tc.want)
+				t.Errorf("IsHugo() = %v, want %v", got, tc.want)
 			}
 		})
 	}

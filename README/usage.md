@@ -7,7 +7,7 @@ if err != nil {
 }
 repo.Hugo = hugo
 
-if ok, err := repo.IsHugoRepo(); err != nil || !ok {
+if ok, err := hugorepo.IsHugo(repo); err != nil || !ok {
 	return err
 }
 

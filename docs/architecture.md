@@ -7,15 +7,15 @@ the way its other kinds maintain Go.
 
 ## What a Hugo repository is
 
-`IsHugoRepo` asks for a go.mod, no `.go` file outside `_vendor/` and
+`IsHugo` asks for a go.mod, no `.go` file outside `_vendor/` and
 `node_modules/`, and a Hugo configuration or one of the folders Hugo mounts
 from a module (`layouts/`, `assets/`, …) at the root. Eleven faetools modules
 have no configuration of their own, only `layouts/`, so a configuration alone
-would miss them.
+would miss them. It takes a filesystem rather than a `Repository`, so devtool
+can ask it of a clone before deciding what to open the clone as.
 
 `Role` says theme for a `theme.toml` or a name starting `theme-`, and module
-otherwise. A caller with its own setting, such as devtool.json's `hugo.role`,
-asks it first.
+otherwise. A caller with a setting of its own asks that first.
 
 ## Imports and dependencies
 

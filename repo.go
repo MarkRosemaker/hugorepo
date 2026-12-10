@@ -39,24 +39,25 @@ func (r Repository) hugo(ctx context.Context, args ...string) ([]byte, error) {
 // components are the folders Hugo mounts from a module by default.
 var components = []string{"archetypes", "assets", "content", "data", "i18n", "layouts", "static"}
 
-// IsHugoRepo reports whether the repository is a Hugo module or theme: a Go
-// module with no Go code, and with a Hugo configuration or one of the folders
-// Hugo mounts from a module at its root.
-func (r Repository) IsHugoRepo() (bool, error) {
-	if ok, err := exists(r, "go.mod"); err != nil || !ok {
+// IsHugo reports whether fsys holds a Hugo module or theme: a Go module with
+// no Go code, and with a Hugo configuration or one of the folders Hugo mounts
+// from a module at its root. It takes a filesystem, not a [Repository], so a
+// caller can ask before it decides what to open the clone as.
+func IsHugo(fsys afero.Fs) (bool, error) {
+	if ok, err := exists(fsys, "go.mod"); err != nil || !ok {
 		return false, err
 	}
 
-	if hasGo, err := hasGoFiles(r); err != nil || hasGo {
+	if hasGo, err := hasGoFiles(fsys); err != nil || hasGo {
 		return false, err
 	}
 
-	if files, err := configFiles(r); err != nil || len(files) > 0 {
+	if files, err := configFiles(fsys); err != nil || len(files) > 0 {
 		return len(files) > 0, err
 	}
 
 	for _, dir := range components {
-		if ok, err := afero.DirExists(r, dir); err != nil || ok {
+		if ok, err := afero.DirExists(fsys, dir); err != nil || ok {
 			return ok, err
 		}
 	}
