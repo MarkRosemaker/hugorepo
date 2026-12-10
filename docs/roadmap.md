@@ -17,8 +17,3 @@ checked needs deciding.
 Phase 4 of the design compares the example site's output with files committed
 under `testdata/`, so a change that alters what a module renders shows in the
 diff.
-
-## Generators for the hugo kind
-
-The README, Makefile, .gitignore, AGENTS.md and workflow variants the design
-lists for Hugo repositories.
