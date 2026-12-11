@@ -17,12 +17,11 @@ import (
 // its go.mod and shows what the repository does.
 const ExampleSite = "exampleSite"
 
-// Checkout is the working tree a [Repository] works in: its files, its
-// name, and commands run in its root. A *ghrepo.Repository is one, and so is
-// any checkout on the machine that can say as much.
+// Checkout is the working tree a [Repository] works in: its files, and
+// commands run in its root. A *ghrepo.Repository is one, and so is any
+// checkout on the machine that can run a command.
 type Checkout interface {
 	afero.Fs
-	Name() string
 	ExecCommand(ctx context.Context, name string, args ...string) ([]byte, error)
 }
 
@@ -107,10 +106,11 @@ const (
 	RoleTheme Role = "theme"
 )
 
-// Role reports a theme where the repository has a theme.toml or a name
-// starting "theme-", and a module otherwise.
-func (r Repository) Role() (Role, error) {
-	if strings.HasPrefix(r.Name(), "theme-") {
+// Role reports a theme where the repository has a theme.toml or its name,
+// starts "theme-", and a module otherwise. The name is the caller's to
+// give: a checkout's own Name is afero's, the filesystem's.
+func (r Repository) Role(name string) (Role, error) {
+	if strings.HasPrefix(name, "theme-") {
 		return RoleTheme, nil
 	}
 

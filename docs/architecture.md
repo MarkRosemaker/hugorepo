@@ -1,7 +1,7 @@
 # Architecture
 
-`Repository` embeds a `Checkout`: the files of a working tree, its name, and
-commands run in its root. A `*ghrepo.Repository` is one, which is what a
+`Repository` embeds a `Checkout`: the files of a working tree, and commands
+run in its root. A `*ghrepo.Repository` is one, which is what a
 maintained run has; a checkout on the machine, which `devtool hugo test` runs
 in, is another. It runs Hugo, the binary in its `Hugo` field or the one on
 PATH, in the root, and does to a Hugo module or theme what gorepo does to Go

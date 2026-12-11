@@ -68,7 +68,7 @@ func TestRole(t *testing.T) {
 		{"with a theme.toml", "minimal", map[string]string{"theme.toml": "name = \"Minimal\"\n"}, RoleTheme},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := newTestRepo(t, tc.repo, tc.files).Role()
+			got, err := newTestRepo(t, tc.repo, tc.files).Role(tc.repo)
 			if err != nil {
 				t.Fatal(err)
 			}
