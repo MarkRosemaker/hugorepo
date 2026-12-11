@@ -1,6 +1,7 @@
 package hugorepo
 
 import (
+	"context"
 	"errors"
 	"io/fs"
 	"maps"
@@ -199,7 +200,7 @@ func TestBuildCoverInstallsNpmPackages(t *testing.T) {
 			}
 
 			// The clone is at <base>/test/module-x.
-			if strings.Contains(runs[0], repo.String()) {
+			if strings.Contains(runs[0], "/test/module-x/") {
 				t.Errorf("npm ran in the repository: %q", runs)
 			}
 		})
@@ -232,4 +233,34 @@ func snapshot(t *testing.T, fsys afero.Fs) map[string]string {
 	}
 
 	return files
+}
+
+// bareCheckout reports a failed command as os/exec does: the output, beside an
+// error that holds none of it.
+type bareCheckout struct {
+	Checkout
+
+	out string
+}
+
+func (c bareCheckout) ExecCommand(context.Context, string, ...string) ([]byte, error) {
+	return []byte(c.out), errors.New("exit status 1")
+}
+
+// TestBuildCoverKeepsTheOutputOfABareFailure: a checkout that is not ghrepo's
+// still has its failed build's warnings reported.
+func TestBuildCoverKeepsTheOutputOfABareFailure(t *testing.T) {
+	repo := newTestRepo(t, "module-x", moduleFiles)
+	repo.Checkout = bareCheckout{Checkout: repo.Checkout, out: "INFO  step\nWARN  deprecated\nTotal in 1 ms\n"}
+
+	_, err := repo.BuildCover(t.Context())
+
+	execErr, ok := errors.AsType[ghrepo.ExecError](err)
+	if !ok {
+		t.Fatalf("err = %v, want a ghrepo.ExecError", err)
+	}
+
+	if execErr.Out != "WARN  deprecated" || !strings.HasPrefix(execErr.Cmd, "hugo ") {
+		t.Errorf("err = %+v, want hugo's warning", execErr)
+	}
 }

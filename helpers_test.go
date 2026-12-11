@@ -43,7 +43,7 @@ func newTestRepo(t *testing.T, name string, files map[string]string) Repository 
 
 	writeFiles(t, repo, files)
 
-	return Repository{Repository: repo}
+	return Repository{Checkout: repo}
 }
 
 func writeFiles(t *testing.T, fsys afero.Fs, files map[string]string) {
