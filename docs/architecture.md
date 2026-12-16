@@ -49,6 +49,34 @@ moves that require to the module's latest commit. That commit is the one the
 previous run made, so without this every run would commit a bump of the last.
 A go.mod nothing moved in is not rewritten.
 
+A project with a `package-lock.json` gets `npm update --package-lock-only`:
+the lock moves to the latest each package's range in `package.json` allows,
+and nothing is installed, so a repository that commits `node_modules/` keeps
+it as it is. Hugo v0.172 runs PostCSS under Node's permission model, where
+Node 22's `fs.existsSync` throws on a path outside the project. browserslist
+before 4.25.2 looks for `package.json` in the example site's parent that way
+and stops the build, so a stale lock is a broken build.
+
+## Fixing deprecations
+
+`Fix` does to the templates of the repository and of each Hugo project in it,
+in their `layouts/`, what `go fix` does to Go: it rewrites what Hugo has
+deprecated or removed to what Hugo's message names in its place, such as
+`.Site.LanguageCode` to `.Site.Language.Locale` and `site.Data` to
+`hugo.Data`. `deprecations` in `fix.go` lists them.
+
+It parses each template with Go's `text/template/parse`, which Hugo's
+templates share, with function checks off, since Hugo's functions are not
+Go's. A rewrite applies to a chain of fields, so `.Site.Data` read from `.`,
+`$`, a variable, `.Page` or the `site` function is rewritten, and `$m.Data`
+or the text `site.Data` outside an action is not. Templates hold no type, so
+a field named `Site` on anything is taken for a site. The parser places a
+chain of two fields or more at its second, so `chain` works the start out
+from the first.
+
+A template that does not parse fails `Fix`, as it would fail Hugo. A template
+with nothing to rewrite is not written, so a second run changes nothing.
+
 ## The build test
 
 `BuildCover` copies the clone, `.git` included for sites that show when a page
