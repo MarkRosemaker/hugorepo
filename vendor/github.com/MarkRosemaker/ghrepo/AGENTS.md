@@ -17,7 +17,9 @@ cost you something.
 
 - Pull `main` and branch from it. Name the branch after the work, prefixed `feat/`, `fix/` or `chore/` if possible.
   These branch rules win over any branch a session is assigned.
-- Merging deletes the branch. The next piece of work is a new branch off
+- A pull request merges squashed: one commit on `main`, titled and
+  described as the pull request is, so write those for the log.
+  Merging deletes the branch. The next piece of work is a new branch off
   `main` with a name of its own — never the same one again, and never more
   commits on the one that merged.
 - One branch and one pull request at a time — one thing at a time, in this
@@ -49,7 +51,9 @@ the work in hand cannot go on without the fix.
   generators own, fixes and formats what it can, then vets and runs the
   tests. It needs no network beyond the module cache, so it runs in a
   sandbox. `make tools` installs what it shells out to, and the Makefile
-  puts that directory on its own `PATH`, so you do not have to.
+  puts that directory on its own `PATH`, so you do not have to. In a fresh
+  checkout, run `make tools` first: `make ready` stops at the first tool it
+  cannot find.
 - Because it regenerates, it may leave changes of its own. Those are its
   output, not a failure: read them, and commit them with the work where they
   follow from it, or on their own where they are drift an earlier run left
@@ -122,6 +126,37 @@ ideas to it outside any conversation.
 - Check a claim before writing it down: read the source, run the command.
 - Ask before making a decision that is the owner's — scope, or which of two
   designs. Do not ask about the process above; follow it.
+
+## Calling an API
+
+- Call an API through its library under
+  [go-api-libs](https://github.com/go-api-libs) where there is one. Where
+  there is none, or none good enough, consider starting one with
+  `devtool new`: it records real calls and generates the library from them,
+  with the `openapi-*` tools.
+- Never hand-roll a call. Where the framework cannot do what is needed,
+  improve it, in the library or in the `openapi-*` tools, rather than
+  working around it here.
+- A library generated in debug mode has `WithDebugFile`: always create its
+  client with `NewClient(WithDebugFile("debug/<library>.json"))`, so a
+  response it cannot decode is recorded there, for the library to learn
+  from. No other option: no HTTP client of your own, no key passed in.
+- Credentials come from the environment variable the library reads, which
+  `NewClient`'s documentation names. `NewClient` fails without them, so
+  there is nothing to check here.
+- Test code that calls an API against the library's fake, the package
+  `<library>test` beside its client, never against the real API and never
+  with a mock of the client. Give the code under test the client
+  `<library>test.NewClient(t, fake)` returns: the library's real client,
+  calling a server of the test's own. The fake is a type that embeds
+  `<library>.UnimplementedService` and implements only the operations the
+  test calls, with the library's own types; any other answers 501. To answer
+  as the API does when it refuses, an operation returns
+  `&server.Reply{Code: 404, Body: <library>.Error{...}}`, from
+  `github.com/go-api-libs/api/server`, and the client returns the API's
+  error as it would. Each test has its own server, so tests run in parallel.
+  Production code takes the client, not an interface; a test passes no
+  other option and sets no environment variable.
 
 ## Reviews
 
