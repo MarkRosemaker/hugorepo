@@ -1,0 +1,44 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>go-git/.github"],
+  "baseBranchPatterns": [
+    "main", 
+    "releases/v5.x"
+  ],
+  "packageRules": [
+    {
+      "description": "Disable non-security bumps for the v5 release line",
+      "matchBaseBranches": [
+        "releases/v5.x"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Re-enable go-billy v5 and sha1cd on the v5 release line",
+      "matchBaseBranches": [
+        "releases/v5.x"
+      ],
+      "matchPackageNames": [
+        "github.com/go-git/go-billy/v5",
+	"github.com/pjbgf/sha1cd"
+      ],
+      "enabled": true
+    },
+    {
+      "description": "...but only minor/patch",
+      "matchBaseBranches": [
+        "releases/v5.x"
+      ],
+      "matchPackageNames": [
+        "github.com/go-git/go-billy/v5",
+	"github.com/pjbgf/sha1cd"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true
+  },
+  "osvVulnerabilityAlerts": true
+}
