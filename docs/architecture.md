@@ -1,0 +1,84 @@
+# Architecture
+
+`Repository` embeds a `Checkout`: the files of a working tree, and commands
+run in its root. A `*ghrepo.Repository` is one, which is what a
+maintained run has; a checkout on the machine, which `devtool hugo test` runs
+in, is another. It runs Hugo, the binary in its `Hugo` field or the one on
+PATH, in the root, and does to a Hugo module or theme what gorepo does to Go
+code, so devtool's `hugo` kind can maintain one the way its other kinds
+maintain Go. A failed command is a `ghrepo.ExecError` holding its output,
+however the checkout reported it.
+
+## What a Hugo repository is
+
+`IsHugo` asks for a go.mod, no `.go` file outside `_vendor/` and
+`node_modules/`, and a Hugo configuration or one of the folders Hugo mounts
+from a module (`layouts/`, `assets/`, …) at the root. Eleven faetools modules
+have no configuration of their own, only `layouts/`, so a configuration alone
+would miss them. It takes a filesystem rather than a `Repository`, so devtool
+can ask it of a clone before deciding what to open the clone as.
+
+`Role` says theme for a `theme.toml` or a name starting `theme-`, and module
+otherwise. A caller with a setting of its own asks that first.
+
+## Imports and dependencies
+
+`Imports` reads the configuration Hugo reads by default: `hugo.*` and
+`config.*` at the root, and the files in `config/_default`, where `config.*`
+and `hugo.*` hold a whole configuration and `module.*` the module setting. It
+reads TOML, YAML and JSON, and keys in any case, as Hugo does. It takes
+`module.imports` without the disabled ones, and the older `theme` setting.
+
+`Dependencies` is go.mod's requires followed by the imports go.mod lacks, with
+no version. Hugo builds with the configuration, so an import counts towards the
+order devtool maintains repositories in even where go.mod forgot it, as
+theme-docsy's does font-font-awesome.
+
+## Updating dependencies
+
+`UpdateDependencies` runs `hugo mod get -u ./...`, which updates the module and
+every Hugo project under it, such as the example site. `hugo mod get` hands its
+arguments to `go get`, so it takes no `--source`; `./...` is how it reaches
+them. Then `hugo mod tidy --source <dir>` for each project, and `hugo mod
+vendor` where the project already has `_vendor/`. `go mod tidy` would delete
+every require of a module with no Go code, so it never runs.
+
+A require that go.mod replaces with a local folder keeps its version. The
+example site requires the module it shows, replaced with `../`, and `get -u`
+moves that require to the module's latest commit. That commit is the one the
+previous run made, so without this every run would commit a bump of the last.
+A go.mod nothing moved in is not rewritten.
+
+## The build test
+
+`BuildCover` copies the clone, `.git` included for sites that show when a page
+changed, to a temporary folder, installs the example site's npm packages there
+(`npm ci` where it has a `package-lock.json`), and builds the example site
+twice:
+
+1. `--printUnusedTemplates`, which lists every template no page used and
+   writes `hugo_stats.json`.
+2. Strict: `--panicOnWarning --printI18nWarnings --printPathWarnings`, seeing
+   the first build's `hugo_stats.json`, as a site's second build does.
+
+The two flags cannot share a build: `--panicOnWarning` stops at the first
+unused template. Building a copy keeps the clone clean: Hugo writes
+`.hugo_build.lock`, `hugo_stats.json` and `resources/`, and some example sites
+track the last two. A clone a test left dirty would have its changes blamed on
+the next task.
+
+The coverage is the share of the files in the repository's own `layouts/`
+that the first build did not report unused, to one decimal: 100 with no
+templates, 0 with no example site. Templates of the example site and of
+imported modules do not count. Both wordings of the warning are read: Hugo
+v0.172's `source "<path>"` and v0.140's `source file <path>`.
+
+A failed build's error keeps only the `WARN` and `ERROR` lines of its output.
+
+## Hugo itself
+
+Nothing here installs Hugo. `go install github.com/gohugoio/hugo@<version>`
+builds a complete one on Linux and macOS alike, WebP encoding included, and
+stamps the version into its build info, so devtool pins and installs it as it
+does its other tools. Hugo's release archives would cover Linux only: macOS
+gets an installer package.
