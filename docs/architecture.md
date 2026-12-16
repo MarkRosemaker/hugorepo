@@ -40,8 +40,11 @@ theme-docsy's does font-font-awesome.
 every Hugo project under it, such as the example site. `hugo mod get` hands its
 arguments to `go get`, so it takes no `--source`; `./...` is how it reaches
 them. Then `hugo mod tidy --source <dir>` for each project, and `hugo mod
-vendor` where the project already has `_vendor/`. `go mod tidy` would delete
-every require of a module with no Go code, so it never runs.
+vendor --ignoreVendorPaths '**'` where the project already has `_vendor/`.
+Hugo takes a module from `_vendor/` wherever it is there, the vendor command
+too, so without the flag it writes back what was vendored: go.mod moves and
+`_vendor/` stays. `go mod tidy` would delete every require of a module with no
+Go code, so it never runs.
 
 A require that go.mod replaces with a local folder keeps its version. The
 example site requires the module it shows, replaced with `../`, and `get -u`
@@ -109,6 +112,12 @@ twice:
    writes `hugo_stats.json`.
 2. Strict: `--panicOnWarning --printI18nWarnings --printPathWarnings`, seeing
    the first build's `hugo_stats.json`, as a site's second build does.
+
+Both builds pass `--ignoreVendorPaths <module>`, the path the repository's
+go.mod declares. An example site that vendors the module it shows, as
+theme-docsy's does, would otherwise build that copy: no repair would reach
+the build, and Hugo would report the copy's unused templates, not the
+repository's, so the coverage would count every template as used.
 
 The two flags cannot share a build: `--panicOnWarning` stops at the first
 unused template. Building a copy keeps the clone clean: Hugo writes
