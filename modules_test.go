@@ -70,7 +70,7 @@ esac
 			"mod get -u ./...",
 			"mod tidy --source exampleSite",
 			"mod tidy --source .",
-			"mod vendor --source .",
+			"mod vendor --source . --ignoreVendorPaths **",
 		}
 		if got := calls(t, log); !slices.Equal(got, want) {
 			t.Errorf("hugo ran\n  %q\nwant\n  %q", got, want)

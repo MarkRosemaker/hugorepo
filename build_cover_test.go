@@ -129,6 +129,50 @@ esac
 		}
 	})
 
+	t.Run("an example site that vendors the module builds the module", func(t *testing.T) {
+		files := maps.Clone(moduleFiles)
+		files["exampleSite/_vendor/example.com/module-x/layouts/partials/unused.html"] = "stale"
+
+		repo := newTestRepo(t, "module-x", files)
+
+		// Hugo reports what it builds from: the vendored copy, unless told to
+		// ignore it.
+		bin, log := fakeTool(t, "hugo", `
+src=
+own=
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--source) src=$2; shift ;;
+	--ignoreVendorPaths) [ "$2" = example.com/module-x ] && own=1; shift ;;
+	esac
+	shift
+done
+root=$(dirname "$src")
+if [ -n "$own" ]; then
+	echo "WARN  Template /_partials/unused.html is unused, source \"$root/layouts/partials/unused.html\""
+else
+	echo "WARN  Template /_partials/unused.html is unused, source \"$src/_vendor/example.com/module-x/layouts/partials/unused.html\""
+fi
+`)
+		repo.Hugo = bin
+
+		cov, err := repo.BuildCover(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// unused.html of the module's three.
+		if cov != 66.7 {
+			t.Errorf("coverage = %v, want 66.7", cov)
+		}
+
+		for _, run := range calls(t, log) {
+			if !strings.Contains(run, "--ignoreVendorPaths example.com/module-x") {
+				t.Errorf("hugo ran %q, building the vendored copy of the module", run)
+			}
+		}
+	})
+
 	t.Run("no example site", func(t *testing.T) {
 		repo := newTestRepo(t, "module-x", map[string]string{"layouts/partials/x.html": "x"})
 
@@ -150,10 +194,18 @@ esac
 			"exampleSite/go.mod": "module example.com/module-x/exampleSite\n",
 		})
 
-		repo.Hugo, _ = fakeTool(t, "hugo", "")
+		bin, log := fakeTool(t, "hugo", "")
+		repo.Hugo = bin
 
 		if cov, err := repo.BuildCover(t.Context()); err != nil || cov != 100 {
 			t.Errorf("BuildCover() = %v, %v; want 100, nil", cov, err)
+		}
+
+		// Without a go.mod there is no module to keep from the vendored copies.
+		for _, run := range calls(t, log) {
+			if strings.Contains(run, "--ignoreVendorPaths") {
+				t.Errorf("hugo ran %q, ignoring vendored copies of no module", run)
+			}
 		}
 	})
 }
