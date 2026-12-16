@@ -77,6 +77,27 @@ from the first.
 A template that does not parse fails `Fix`, as it would fail Hugo. A template
 with nothing to rewrite is not written, so a second run changes nothing.
 
+## Migrating Sass
+
+`MigrateSass` does for the stylesheets what `Fix` does for the templates,
+with the Sass migrator, the Sass team's own tool. Dart Sass warns of what it
+deprecates, and the strict build fails on a warning. It runs two of the
+migrator's migrations, `division` and `if-function`, over every `.scss` and
+`.sass` file of the repository's own, its example site's included. The
+migrator rewrites only the files it is given, so the `_vendor` and
+`node_modules` copies of other modules' stylesheets stay as their own
+repositories have them. A stylesheet with nothing to migrate is left as it
+is, so a second run changes nothing, and one the migrator cannot parse fails
+it.
+
+Those two read no stylesheet a stylesheet loads, which Hugo finds through
+its module mounts and the migrator could not. They also compile to the same
+CSS: on module-podcast's player and on Bootstrap 5.3's sources, byte for
+byte. The others are left out. `module` needs the loaded stylesheets, and
+Bootstrap 5.3 no longer compiles after it. `color` changes what Bootstrap's
+`luminance()` computes until it fails. `calc-interpolation` changes
+Bootstrap's CSS.
+
 ## The build test
 
 `BuildCover` copies the clone, `.git` included for sites that show when a page
@@ -105,8 +126,9 @@ A failed build's error keeps only the `WARN` and `ERROR` lines of its output.
 
 ## Hugo itself
 
-Nothing here installs Hugo. `go install github.com/gohugoio/hugo@<version>`
-builds a complete one on Linux and macOS alike, WebP encoding included, and
-stamps the version into its build info, so devtool pins and installs it as it
-does its other tools. Hugo's release archives would cover Linux only: macOS
-gets an installer package.
+Nothing here installs Hugo, Dart Sass or the Sass migrator: devtool pins and
+installs all three. `go install github.com/gohugoio/hugo@<version>` builds a
+complete Hugo on Linux and macOS alike, WebP encoding included, and stamps the
+version into its build info, so devtool installs it as it does its other
+tools. Hugo's release archives would cover Linux only: macOS gets an installer
+package. Dart Sass and the migrator are not Go: devtool fetches them from npm.
