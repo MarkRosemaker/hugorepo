@@ -97,6 +97,45 @@ esac
 		}
 	})
 
+	t.Run("npm locks move in the projects that have one", func(t *testing.T) {
+		repo := newTestRepo(t, "module-x", map[string]string{
+			"go.mod":                        rootMod,
+			"package.json":                  "{}",
+			"exampleSite/go.mod":            siteMod,
+			"exampleSite/package.json":      "{}",
+			"exampleSite/package-lock.json": "{}",
+		})
+
+		repo.Hugo, _ = fakeTool(t, "hugo", "")
+		npm, log := fakeTool(t, "npm", "")
+		onPath(t, npm)
+
+		if err := repo.UpdateDependencies(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+
+		want := []string{"update --package-lock-only --prefix exampleSite --no-audit --no-fund"}
+		if got := calls(t, log); !slices.Equal(got, want) {
+			t.Errorf("npm ran\n  %q\nwant\n  %q", got, want)
+		}
+	})
+
+	t.Run("an npm failure stops the update", func(t *testing.T) {
+		repo := newTestRepo(t, "module-x", map[string]string{
+			"go.mod":            rootMod,
+			"package-lock.json": "{}",
+		})
+
+		repo.Hugo, _ = fakeTool(t, "hugo", "")
+		npm, _ := fakeTool(t, "npm", "echo 'ETARGET No matching version'; exit 1\n")
+		onPath(t, npm)
+
+		err := repo.UpdateDependencies(t.Context())
+		if err == nil || !strings.Contains(err.Error(), "ETARGET") {
+			t.Errorf("err = %v, want npm's output", err)
+		}
+	})
+
 	t.Run("a failure stops the update", func(t *testing.T) {
 		repo := newTestRepo(t, "module-x", map[string]string{"go.mod": rootMod})
 
