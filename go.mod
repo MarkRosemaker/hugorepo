@@ -3,7 +3,7 @@ module github.com/MarkRosemaker/hugorepo
 go 1.27.0
 
 require (
-	github.com/MarkRosemaker/ghrepo v0.0.0-20261216203521-db5b3540bce9
+	github.com/MarkRosemaker/ghrepo v0.0.0-20261218115938-203b8aaecc89
 	github.com/google/go-github/v80 v80.0.0
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/spf13/afero v1.16.1
