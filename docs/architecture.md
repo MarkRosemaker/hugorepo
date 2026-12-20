@@ -80,6 +80,21 @@ from the first.
 A template that does not parse fails `Fix`, as it would fail Hugo. A template
 with nothing to rewrite is not written, so a second run changes nothing.
 
+## Formatting
+
+`Format` formats the templates `Fix` reads, as gofmt formats Go, with
+[tmplkit](https://github.com/MarkRosemaker/tmplkit), which runs the gotmplfmt
+on PATH and makes sure each template still renders what it did. It takes
+the extensions gotmplfmt formats and leaves other files, such as
+`index.json`, alone.
+
+A template tmplkit refuses, because formatting would change what it
+renders, stays as it is, and `Format` returns its `*tmplkit.OutputError`
+once it has formatted the rest. The error names the line and the text as it
+is and as it would be. Rewrite the template so that formatting leaves its
+output alone, or start it with `{{- /* gotmplfmt-ignore-all */ -}}` on a
+line of its own, which renders nothing.
+
 ## Migrating Sass
 
 `MigrateSass` does for the stylesheets what `Fix` does for the templates,
