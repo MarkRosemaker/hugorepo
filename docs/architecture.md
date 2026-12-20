@@ -97,6 +97,28 @@ is and as it would be. Rewrite the template so that formatting leaves its
 output alone, or start it with `{{- /* gotmplfmt-ignore-all */ -}}` on a
 line of its own, which renders nothing.
 
+## Vetting
+
+`Vet` vets the templates of the repository and of each Hugo project in it
+with tmplkit, as go vet does Go code: a partial no module defines, a
+`templates.Exists` that is always false, a function or namespace member
+Hugo does not have, and a call with the wrong number of arguments.
+
+tmplkit needs the templates of every module a project imports, so `Vet`
+asks Hugo for them: `hugo config mounts` lists the project, then each
+module it imports, directly or not, with the folder Hugo takes it from
+(`_vendor/`, the module cache, or the folder a `replace` names) and where
+it mounts what. `Vet` builds each module's `layouts` from those mounts, as
+Hugo does, so a folder mounted at `layouts/_partials/hooks` counts. A
+mount's `includeFiles`, `excludeFiles` and `lang` are not applied. Hugo
+fetches a module it has nowhere, as a build does. `--logLevel error` keeps
+Hugo's warnings out of the JSON it prints, and `--ignoreVendorPaths
+<module>`, as in the build test, has an example site take the repository's
+templates, not a copy it vendors.
+
+A problem names its template by its path in the repository, or by its
+absolute path where a mount brings it from outside.
+
 ## Migrating Sass
 
 `MigrateSass` does for the stylesheets what `Fix` does for the templates,
