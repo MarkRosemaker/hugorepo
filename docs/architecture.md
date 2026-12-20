@@ -84,9 +84,11 @@ with nothing to rewrite is not written, so a second run changes nothing.
 
 `Format` formats the templates `Fix` reads, as gofmt formats Go, with
 [tmplkit](https://github.com/MarkRosemaker/tmplkit), which runs the gotmplfmt
-on PATH and makes sure each template still renders what it did. It takes
-the extensions gotmplfmt formats and leaves other files, such as
-`index.json`, alone.
+on PATH and makes sure each template still renders what it did. In HTML
+and XML, tmplkit also removes trailing whitespace, runs of blank lines and
+blank lines right inside a block, which render as any other whitespace
+there. It takes the extensions gotmplfmt formats and leaves other files,
+such as `index.json`, alone.
 
 A template tmplkit refuses, because formatting would change what it
 renders, stays as it is, and `Format` returns its `*tmplkit.OutputError`
