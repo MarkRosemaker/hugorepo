@@ -111,10 +111,11 @@ module it imports, directly or not, with the folder Hugo takes it from
 it mounts what. `Vet` builds each module's `layouts` from those mounts, as
 Hugo does, so a folder mounted at `layouts/_partials/hooks` counts. A
 mount's `includeFiles`, `excludeFiles` and `lang` are not applied. Hugo
-fetches a module it has nowhere, as a build does. `--logLevel error` keeps
-Hugo's warnings out of the JSON it prints, and `--ignoreVendorPaths
-<module>`, as in the build test, has an example site take the repository's
-templates, not a copy it vendors.
+fetches a module it has nowhere, as a build does. `--quiet` keeps the
+lines Hugo writes while it downloads modules out of the JSON it prints,
+which `--logLevel` does not reach, and `--logLevel error` keeps its
+warnings out. `--ignoreVendorPaths <module>`, as in the build test, has
+an example site take the repository's templates, not a copy it vendors.
 
 A problem names its template by its path in the repository, or by its
 absolute path where a mount brings it from outside.
