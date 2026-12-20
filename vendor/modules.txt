@@ -1,4 +1,4 @@
-# github.com/MarkRosemaker/ghrepo v0.0.0-20261219050456-9ebfb20c8283
+# github.com/MarkRosemaker/ghrepo v0.0.0-20261220001729-e9ed82209231
 ## explicit; go 1.26.0
 github.com/MarkRosemaker/ghrepo
 # github.com/Masterminds/semver/v3 v3.5.0

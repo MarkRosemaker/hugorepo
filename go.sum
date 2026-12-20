@@ -1,5 +1,5 @@
-github.com/MarkRosemaker/ghrepo v0.0.0-20261219050456-9ebfb20c8283 h1:xCmGVVy52fnefOBkviV6V1GlbfKcgRECDOZxuiAbYas=
-github.com/MarkRosemaker/ghrepo v0.0.0-20261219050456-9ebfb20c8283/go.mod h1:T3rOiBtDU3qO1OzTtoYCgTHCwJnT4Entx2oCxEfyeKI=
+github.com/MarkRosemaker/ghrepo v0.0.0-20261220001729-e9ed82209231 h1:sQnVJBIWPVwLVLTCZrKZOvZbL4h2Kxu4wL0TXdXFw0M=
+github.com/MarkRosemaker/ghrepo v0.0.0-20261220001729-e9ed82209231/go.mod h1:T3rOiBtDU3qO1OzTtoYCgTHCwJnT4Entx2oCxEfyeKI=
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/Microsoft/go-winio v0.6.4 h1:kJF2pamtYCWXf0xAT8sAkwKC0pMl2HYBrRPHAqyUc+g=
