@@ -1,7 +1,7 @@
 # github.com/MarkRosemaker/ghrepo v0.0.0-20261220001729-e9ed82209231
 ## explicit; go 1.26.0
 github.com/MarkRosemaker/ghrepo
-# github.com/MarkRosemaker/tmplkit v0.0.0-20261220020345-1d4538291ebd
+# github.com/MarkRosemaker/tmplkit v0.0.0-20261220024757-93eef396f601
 ## explicit; go 1.27.0
 github.com/MarkRosemaker/tmplkit
 # github.com/Masterminds/semver/v3 v3.5.0
