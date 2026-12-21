@@ -11,19 +11,27 @@ import (
 	"github.com/MarkRosemaker/ghrepo"
 )
 
-// fakeMounts stands in for hugo config mounts. It lists the project --source
-// names, then the modules it imports: the repository itself for the example
+// fakeMounts stands in for hugo config mounts. Unless --quiet, it says it
+// is collecting modules, as Hugo does where it downloads one, on stdout and
+// stderr alike. It lists the project --source names, then the modules it
+// imports: the repository itself for the example
 // site, and example.com/y from _vendor, which mounts a folder and a file into
 // layouts and a folder elsewhere. $OUTSIDE is a folder the project mounts from
 // outside the repository.
 const fakeMounts = `
 src=
+quiet=
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--source) src=$2; shift ;;
+	--quiet) quiet=1 ;;
 	esac
 	shift
 done
+if [ -z "$quiet" ]; then
+	echo 'hugo: downloading modules …'
+	echo 'hugo: collected modules in 1 ms' >&2
+fi
 root=$(pwd -P)
 y='{"path":"example.com/y","dir":"'$root'/_vendor/example.com/y/","mounts":[
 	{"source":"layouts","target":"layouts"},
@@ -113,8 +121,8 @@ func TestVet(t *testing.T) {
 
 		// The example site takes the module from the repository, not from a copy it vendors.
 		wantCalls := []string{
-			"config mounts --source exampleSite --logLevel error --ignoreVendorPaths example.com/module-x",
-			"config mounts --source . --logLevel error --ignoreVendorPaths example.com/module-x",
+			"config mounts --source exampleSite --quiet --logLevel error --ignoreVendorPaths example.com/module-x",
+			"config mounts --source . --quiet --logLevel error --ignoreVendorPaths example.com/module-x",
 		}
 		if got := calls(t, log); !slices.Equal(got, wantCalls) {
 			t.Errorf("hugo ran\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(wantCalls, "\n"))
@@ -128,7 +136,7 @@ func TestVet(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		if got, want := calls(t, log), []string{"config mounts --source . --logLevel error"}; !slices.Equal(got, want) {
+		if got, want := calls(t, log), []string{"config mounts --source . --quiet --logLevel error"}; !slices.Equal(got, want) {
 			t.Errorf("hugo ran %q, want %q", got, want)
 		}
 	})
