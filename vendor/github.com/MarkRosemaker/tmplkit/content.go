@@ -489,7 +489,12 @@ func calls(file string, src []byte, contracts map[string]*contract) []Problem {
 		}
 
 		if n := positions(c); !t.named && len(t.args) > n {
-			bad("takes %d parameters by position, not %d", n, len(t.args))
+			word := "parameters"
+			if n == 1 {
+				word = "parameter"
+			}
+
+			bad("takes %d %s by position, not %d", n, word, len(t.args))
 		}
 
 		given := map[string]bool{}
