@@ -102,7 +102,9 @@ line of its own, which renders nothing.
 `Vet` vets the templates of the repository and of each Hugo project in it
 with tmplkit, as go vet does Go code: a partial no module defines, a
 `templates.Exists` that is always false, a function or namespace member
-Hugo does not have, and a call with the wrong number of arguments.
+Hugo does not have, a call with the wrong number of arguments, and what
+breaks a partial's or shortcode's contract, in the templates and in the
+shortcode calls of each project's pages.
 
 tmplkit needs the templates of every module a project imports, so `Vet`
 asks Hugo for them: `hugo config mounts` lists the project, then each
@@ -117,8 +119,15 @@ which `--logLevel` does not reach, and `--logLevel error` keeps its
 warnings out. `--ignoreVendorPaths <module>`, as in the build test, has
 an example site take the repository's templates, not a copy it vendors.
 
-A problem names its template by its path in the repository, or by its
-absolute path where a mount brings it from outside.
+A project's pages are the files it mounts in `content`, which tmplkit reads
+for shortcode calls. A file two mounts reach is read once, as theme-docsy's
+example site mounts `content` and, for Norwegian, `content/no` again. Two
+languages may mount different files at the same path, so pages are kept by
+the file they come from, not by where Hugo mounts them. The pages of an
+imported module are its own repository's to vet.
+
+A problem names its template or page by its path in the repository, or by
+its absolute path where a mount brings it from outside.
 
 ## Linting
 
