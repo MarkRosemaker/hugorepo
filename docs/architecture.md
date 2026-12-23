@@ -192,6 +192,44 @@ v0.172's `source "<path>"` and v0.140's `source file <path>`.
 
 A failed build's error keeps only the `WARN` and `ERROR` lines of its output.
 
+## Golden output
+
+After the two builds, `BuildCover` builds the example site once more, and
+each golden test, and compares what they render with their golden output.
+`WriteGolden` builds the same and writes it. A difference is a
+`GoldenError`, one line per page: the first line that differs, or that the
+page is new or gone.
+
+- **The example site's** is in `exampleSite/golden/`, each page at its path in
+  the built site. The example site has a go.mod of its own, so the folder is
+  in that module and stays out of the zip a site downloads the repository's
+  module as. An example site with no `golden/` has nothing to compare.
+- **A golden test** is a txtar archive in `testdata/`, like a Go test's: a
+  small site that shows one thing, and under `golden/` what it renders. Its
+  site gets what makes the example site build: the example site's go.mod,
+  with the repository replaced by the copy, its go.sum, `_vendor/`, npm files
+  and installed packages, hard-linked, and a `config/_default/module.yaml`
+  importing the repository unless the archive has one. A test with no golden
+  output fails.
+
+The golden build is the production one, as `hugo.IsProduction` changes what
+module-head, module-css-bundler and theme-docsy render, but unminified, so a
+change reads as a diff of lines. `HUGO_MINIFY_MINIFYOUTPUT=false` turns off
+the minifying devtool sets in `config/production/minify.yaml`, which
+`--minify=false` does not; a checkout runs a command with no variables of its
+own, so the build runs under `env`. It builds the same pages every time:
+`--clock 2000-01-01T00:00:00Z`, so a year shown is the same in every year;
+`--buildFuture --buildExpired`, so the clock decides no page; and
+`--enableGitInfo=false`, since a page's date from git would change with the
+commit that writes its golden output.
+
+It keeps the HTML, XML and JSON pages, not stylesheets, scripts or images,
+and normalizes each to what its templates decide. Fingerprints, processed
+images' hashes (any run of 16 hex digits or more) and integrity hashes, HTML
+escapes included, become placeholders, since they change with every
+stylesheet, script and image; so does Hugo's version. Lines lose trailing
+white space and blank lines go.
+
 ## Hugo itself
 
 Nothing here installs Hugo, Dart Sass or the Sass migrator: devtool pins and

@@ -3,12 +3,6 @@
 Work not yet done in this module. Entries about the `hugo` kind itself are on
 devtool's roadmap.
 
-## Golden files
-
-Phase 4 of the design compares the example site's output with files committed
-under `testdata/`, so a change that alters what a module renders shows in the
-diff.
-
 ## Fix configuration
 
 Hugo deprecates configuration keys as well as template fields, and the strict
