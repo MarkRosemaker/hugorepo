@@ -17,7 +17,9 @@ import (
 // imports: the repository itself for the example
 // site, and example.com/y from _vendor, which mounts a folder and a file into
 // layouts and a folder elsewhere. $OUTSIDE is a folder the project mounts from
-// outside the repository.
+// outside the repository. The project mounts content as theme-docsy's
+// example site does, content/no a second time, and de for another language,
+// whose pages have the same paths as content's.
 const fakeMounts = `
 src=
 quiet=
@@ -45,12 +47,15 @@ case "$src" in
 		{"source":"templates","target":"layouts"},
 		{"source":"'$OUTSIDE'","target":"layouts/_partials/outside"},
 		{"source":"other","target":"layoutsx"},
-		{"source":"content","target":"content"}]}'
+		{"source":"content","target":"content"},
+		{"source":"content/no","target":"content","sites":{"matrix":{"languages":["no"]}}},
+		{"source":"de","target":"content"}]}'
 	echo "$y" ;;
 exampleSite)
 	echo '{"path":"example.com/module-x/exampleSite","dir":"'$root'/exampleSite","mounts":[
 		{"source":"missing","target":"layouts"},
-		{"source":"layouts","target":"layouts"}]}'
+		{"source":"layouts","target":"layouts"},
+		{"source":"content","target":"content"}]}'
 	echo '{"path":"example.com/module-x","dir":"'$root'/","mounts":[{"source":"layouts","target":"layouts"}]}'
 	echo "$y" ;;
 esac
@@ -66,6 +71,11 @@ var vetFiles = map[string]string{
 	"other/_partials/gone.html":                             "gone",
 	"other/x.html":                                          "{{ other }}",
 	"content/x.html":                                        "{{ content }}",
+	"layouts/_shortcodes/note.html":                         "{{/* note notes.\n\n0 kind string\n*/}}{{ .Get 0 }}{{ .Get \"kind\" }}",
+	"content/_index.md":                                     "x {{< note 1 >}}",
+	"content/no/_index.md":                                  "x\n{{< note >}}",
+	"de/_index.md":                                          "x {{< note nope=\"a\" >}}",
+	"exampleSite/content/_index.md":                         "---\ntitle: x\n---\n{{< note kind=\"a\" >}}x{{< /note >}}",
 	"_vendor/example.com/y/layouts/_partials/imported.html": "imported",
 	"_vendor/example.com/y/hooks/head.html":                 "head",
 	"_vendor/example.com/y/one.html":                        "one",
@@ -110,6 +120,11 @@ func TestVet(t *testing.T) {
 
 		want := []string{
 			filepath.Join(outside, "x.html") + `:1: function "barFoo" is not defined`,
+			`content/_index.md:1: shortcode "note" takes parameter "kind" as string, and is given the int 1: quote it`,
+			`content/no/_index.md:2: shortcode "note" needs parameter "kind", string`,
+			`de/_index.md:1: shortcode "note" has no parameter "nope"`,
+			`de/_index.md:1: shortcode "note" needs parameter "kind", string`,
+			`exampleSite/content/_index.md:4: shortcode "note" takes nothing between its tags, and is closed`,
 			`exampleSite/layouts/index.html:2: partial "missing.html" is defined neither here, in a module imported, nor by Hugo`,
 			`layouts/home.html:2: partial "asset.html" is defined neither here, in a module imported, nor by Hugo`,
 			`layouts/home.html:2: partial "gone.html" is defined neither here, in a module imported, nor by Hugo`,
@@ -155,6 +170,7 @@ func TestVet(t *testing.T) {
 			"layouts/home.html": "{{ end }}",
 		}, fakeMounts, "home.html"},
 		{"a mounted file that cannot be read", vetFiles, fakeMounts + `[ -e "$OUTSIDE/dir.html" ] || ln -s . "$OUTSIDE/dir.html"`, "dir.html: is a directory"},
+		{"a page that cannot be read", vetFiles, fakeMounts + `[ -e content/dir.md ] || ln -s . content/dir.md`, "dir.md: is a directory"},
 		{"a go.mod that cannot be read", map[string]string{"go.mod/x": "x"}, fakeMounts, "go.mod: is a directory"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
