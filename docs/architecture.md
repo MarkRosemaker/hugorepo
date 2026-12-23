@@ -120,6 +120,16 @@ an example site take the repository's templates, not a copy it vendors.
 A problem names its template by its path in the repository, or by its
 absolute path where a mount brings it from outside.
 
+## Linting
+
+`Lint` lints the templates of the repository and of each Hugo project in it
+with tmplkit, as Go's linters do Go code: a partial or render hook that does
+not start with its contract. It reads a project's templates as `Vet` does,
+from `hugo config mounts`, but lints only the project's own, the first
+module listed. An imported module is linted in its own repository, and an
+example site imports the repository, whose templates would otherwise be
+reported twice. A problem names its template as `Vet`'s do.
+
 ## Migrating Sass
 
 `MigrateSass` does for the stylesheets what `Fix` does for the templates,
