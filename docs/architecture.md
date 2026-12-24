@@ -219,9 +219,14 @@ the minifying devtool sets in `config/production/minify.yaml`, which
 `--minify=false` does not; a checkout runs a command with no variables of its
 own, so the build runs under `env`. It builds the same pages every time:
 `--clock 2000-01-01T00:00:00Z`, so a year shown is the same in every year;
+`TZ=UTC`, so a time Hugo prints in the machine's zone, such as `now` or a
+date parsed with an offset, prints the same on the runner as on a laptop;
 `--buildFuture --buildExpired`, so the clock decides no page; and
 `--enableGitInfo=false`, since a page's date from git would change with the
-commit that writes its golden output.
+commit that writes its golden output. The clock keeps running from where
+it is set, so a template that prints `now` to the second still differs from
+build to build; module-podcast's feed did, and now dates itself by its newest
+episode.
 
 It keeps the HTML, XML and JSON pages, not stylesheets, scripts or images,
 and normalizes each to what its templates decide. Fingerprints, processed

@@ -36,6 +36,7 @@ mkdir -p "$dest/posts"
 	echo '<link href="/m.min.d2399ce6649c41a6b3a5aa24eb0f2805dca361089961ee5cbdb9d9ad2670c3a9.css" integrity="sha256-0jmc5mScQaazp+Zkn0GmsGozmoJSgrBNQ8yLOK4tP3k=">'
 	echo '<img src="/logo_hu_a3c7e58bc15c9024.webp">'
 	echo "minify=$HUGO_MINIFY_MINIFYOUTPUT"
+	echo "tz=$TZ"
 	case "$target" in */hugorepo-*/repo) echo "module from $(head -1 "$target/go.mod")" ;; esac
 	[ -f "$src/node_modules/postcss/index.js" ] && echo 'npm packages'
 	cat "$src/config/_default/module.yaml" 2>/dev/null
@@ -70,6 +71,7 @@ const wantExamplePage = `<!DOCTYPE html>
 <link href="/m.min.{hash}.css" integrity="{integrity}">
 <img src="/logo_hu_{hash}.webp">
 minify=false
+tz=UTC
 the example site
 `
 
@@ -159,7 +161,7 @@ func TestBuildCoverComparesGolden(t *testing.T) {
 	}
 
 	want := []string{
-		`exampleSite/golden/index.html: line 6 is "the example site", the build wrote "a changed site"`,
+		`exampleSite/golden/index.html: line 7 is "the example site", the build wrote "a changed site"`,
 		"exampleSite/golden/old/gone.xml: no longer built",
 		"exampleSite/golden/posts/index.json: built, but not in the golden output",
 	}
@@ -273,7 +275,7 @@ func TestGoldenTests(t *testing.T) {
 
 	want := []string{
 		"testdata/none.txtar: no golden output",
-		`testdata/small.txtar: golden/index.html: line 10 is "a golden test", the build wrote "a changed test"`,
+		`testdata/small.txtar: golden/index.html: line 11 is "a golden test", the build wrote "a changed test"`,
 	}
 	if !slices.Equal(goldenErr.Diffs, want) {
 		t.Errorf("diffs =\n%s\nwant\n%s", strings.Join(goldenErr.Diffs, "\n"), strings.Join(want, "\n"))
