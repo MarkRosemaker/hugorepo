@@ -80,6 +80,37 @@ from the first.
 A template that does not parse fails `Fix`, as it would fail Hugo. A template
 with nothing to rewrite is not written, so a second run changes nothing.
 
+`Fix` then rewrites the configuration of each project, in every environment:
+`hugo` or `config` at its root and every file of each folder in `config/`,
+where a file named after a setting holds that setting, as `languages.yaml`
+holds `languages`. `configFixes` in `fixconfig.go` lists what Hugo v0.173
+deprecates, each with where its value goes:
+
+- a key renamed, as `languageCode` to `locale` and a language's
+  `languageName` to `label`, a `*` in the table standing for any language;
+- a key moved under another, as `minifyOutput` to `minify.minifyOutput` and
+  `cleanDestinationDir` to `build.cleanDestinationDir.enable`, the bools
+  only, since a `minify` mapping is the setting as it is now;
+- a value turned into what the new key takes: a render hook's
+  `enableDefault` of `true` or `false` becomes `useEmbedded` of `fallback`
+  or `never`;
+- a key split by image format: `imaging.quality` into JPEG's, WebP's and
+  AVIF's, and `compression` and `hint` into WebP's and AVIF's, as Hugo fell
+  back to the shared one for each.
+
+A key already set where the value would go keeps its value, as Hugo prefers
+it. YAML, the format the portfolio's configuration is written in, but for
+four PostCSS lists in JSON, is rewritten through `yaml.v3`'s node tree. A
+key that takes the old one's place keeps its comments and its place among
+the keys around it; one that goes into a mapping already there goes at its
+end. A file with nothing to rewrite keeps its bytes, while one rewritten
+comes out in `yaml.v3`'s layout, two spaces to an indent. TOML and JSON hold no comments a round trip through their decoders
+would keep, so a deprecated setting in one fails `Fix`, naming the file, the
+setting and what to use. So does one whose value the new setting cannot
+take, and one Hugo names no direct replacement for, as `imaging.exif`,
+whose `imaging.meta` is shaped differently. `Fix` rewrites what it can
+before it fails.
+
 ## Formatting
 
 `Format` formats the templates `Fix` reads, as gofmt formats Go, with
