@@ -1,0 +1,6 @@
+- **What it is:** whether a repository is a Hugo module or theme, and which modules it depends on, by its `go.mod` and by its configuration.
+- **Dependencies:** move every module to its latest version, tidy, vendor where the project does, and update the npm locks.
+- **Fixes:** rewrite what Hugo has deprecated in the templates and the configuration, as `go fix` does for Go, and what Dart Sass has deprecated in the stylesheets.
+- **Templates:** format them, making sure each still renders what it did, and vet and lint them, with the modules Hugo resolves, by [`tmplkit`](https://github.com/MarkRosemaker/tmplkit).
+- **A build as a test:** build the example site strictly, so that the first warning fails it, and return the share of the repository's templates it used as the coverage.
+- **Golden output:** compare what the example site and small test sites render with what they are to render, and name the first line that differs on each page.

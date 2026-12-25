@@ -328,3 +328,30 @@ func TestWriteGoldenWithoutExampleSite(t *testing.T) {
 		t.Error("golden output written for no example site")
 	}
 }
+
+// A line longer than a message holds is cut around where it differs, so that
+// the two do not read the same.
+func TestFirstDiff(t *testing.T) {
+	long := strings.Repeat("ü", 200)
+
+	for _, tc := range []struct{ name, want, got, diff string }{
+		{"short lines", "a\nb c", "a\nb d", `line 2 is "b c", the build wrote "b d"`},
+		{"an indent", "a", "\ta", `line 1 is "a", the build wrote "\ta"`},
+		{"a line gone", "a\nb", "a", `line 2 is "b", the build wrote empty`},
+		{
+			"late in a long line", long + "a", long + "b",
+			`line 1 is "…` + long[:80] + `a", the build wrote "…` + long[:80] + `b"`,
+		},
+		{
+			"early in a long line", "a" + long, "b" + long,
+			`line 1 is "a` + long[:198] + `…", the build wrote "b` + long[:198] + `…"`,
+		},
+		{"a long line cut short", long + "a", long, `line 1 is "…` + long[:80] + `a", the build wrote "…` + long[:80] + `"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := firstDiff([]byte(tc.want), []byte(tc.got)); got != tc.diff {
+				t.Errorf("firstDiff = %s\nwant %s", got, tc.diff)
+			}
+		})
+	}
+}
