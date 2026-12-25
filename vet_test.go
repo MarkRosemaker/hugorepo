@@ -17,7 +17,8 @@ import (
 // imports: the repository itself for the example
 // site, and example.com/y from _vendor, which mounts a folder and a file into
 // layouts and a folder elsewhere. $OUTSIDE is a folder the project mounts from
-// outside the repository. The project mounts content as theme-docsy's
+// outside the repository. Its two mounts in layouts both hold own.html, of
+// which Hugo takes the first. The project mounts content as theme-docsy's
 // example site does, content/no a second time, and de for another language,
 // whose pages have the same paths as content's.
 const fakeMounts = `
@@ -68,6 +69,7 @@ var vetFiles = map[string]string{
 		`{{ partial "gone.html" . }}{{ partial "asset.html" . }}`,
 	"layouts/_partials/own.html":                            "own",
 	"templates/_partials/extra.html":                        "{{ fooBar }}",
+	"templates/_partials/own.html":                          "{{ behindTheFirst }}",
 	"other/_partials/gone.html":                             "gone",
 	"other/x.html":                                          "{{ other }}",
 	"content/x.html":                                        "{{ content }}",

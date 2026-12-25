@@ -104,8 +104,8 @@ four PostCSS lists in JSON, is rewritten through `yaml.v3`'s node tree. A
 key that takes the old one's place keeps its comments and its place among
 the keys around it; one that goes into a mapping already there goes at its
 end. A file with nothing to rewrite keeps its bytes, while one rewritten
-comes out in `yaml.v3`'s layout, two spaces to an indent. TOML and JSON hold no comments a round trip through their decoders
-would keep, so a deprecated setting in one fails `Fix`, naming the file, the
+comes out in `yaml.v3`'s layout, two spaces to an indent. TOML and JSON
+hold no comments a round trip through their decoders would keep, so a deprecated setting in one fails `Fix`, naming the file, the
 setting and what to use. So does one whose value the new setting cannot
 take, and one Hugo names no direct replacement for, as `imaging.exif`,
 whose `imaging.meta` is shaped differently. `Fix` rewrites what it can
@@ -142,10 +142,11 @@ asks Hugo for them: `hugo config mounts` lists the project, then each
 module it imports, directly or not, with the folder Hugo takes it from
 (`_vendor/`, the module cache, or the folder a `replace` names) and where
 it mounts what. `Vet` builds each module's `layouts` from those mounts, as
-Hugo does, so a folder mounted at `layouts/_partials/hooks` counts. A
-mount's `includeFiles`, `excludeFiles` and `lang` are not applied. Hugo
-fetches a module it has nowhere, as a build does. `--quiet` keeps the
-lines Hugo writes while it downloads modules out of the JSON it prints,
+Hugo does, so a folder mounted at `layouts/_partials/hooks` counts, and of
+two mounts with a template of the same name the first wins. A mount's
+`includeFiles`, `excludeFiles` and `lang` are not applied. Hugo fetches a
+module it has nowhere, as a build does. `--quiet` keeps the lines Hugo
+writes while it downloads modules out of the JSON it prints,
 which `--logLevel` does not reach, and `--logLevel error` keeps its
 warnings out. `--ignoreVendorPaths <module>`, as in the build test, has
 an example site take the repository's templates, not a copy it vendors.
@@ -228,8 +229,8 @@ A failed build's error keeps only the `WARN` and `ERROR` lines of its output.
 After the two builds, `BuildCover` builds the example site once more, and
 each golden test, and compares what they render with their golden output.
 `WriteGolden` builds the same and writes it. A difference is a
-`GoldenError`, one line per page: the first line that differs, or that the
-page is new or gone.
+`GoldenError`, one line per page: the first line that differs, a long one cut
+around where it does, or that the page is new or gone.
 
 - **The example site's** is in `exampleSite/golden/`, each page at its path in
   the built site. The example site has a go.mod of its own, so the folder is
