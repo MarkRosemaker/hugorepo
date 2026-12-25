@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/MarkRosemaker/ghrepo v0.0.0-20261225195733-b9bdd60e9e5c
-	github.com/MarkRosemaker/tmplkit v0.0.0-20261225195722-1bb3e0544d6a
+	github.com/MarkRosemaker/tmplkit v0.0.0-20261225222643-8845014502dd
 	github.com/google/go-github/v80 v80.0.0
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/spf13/afero v1.16.1
