@@ -43,7 +43,19 @@ them. Then `hugo mod tidy --source <dir>` for each project, and `hugo mod
 vendor --ignoreVendorPaths '**'` where the project already has `_vendor/`.
 Hugo takes a module from `_vendor/` wherever it is there, the vendor command
 too, so without the flag it writes back what was vendored: go.mod moves and
-`_vendor/` stays. `go mod tidy` would delete every require of a module with no
+`_vendor/` stays.
+
+The update runs until it moves nothing, ten times at most before it fails
+naming the go.mod files still moving. Hugo lists the modules active before it
+updates and runs `go get -u` on each, which moves that module alone: a module
+with no Go code has no packages whose dependencies `-u` would move too. So a
+module that only a newer version of another imports comes in at the version
+that one requires, and the next run moves it to its latest. module-menu-large
+met this when a newer font-font-awesome brought in css-bundler from before
+the fix it needed. The update ignores `_vendor/` as the vendor does, through
+`HUGO_IGNOREVENDORPATHS`, since `hugo mod get` hands its flags to `go get`:
+otherwise Hugo lists a vendoring project's modules from what it vendored
+before the update, and never sees what a newer one imports. `go mod tidy` would delete every require of a module with no
 Go code, so it never runs.
 
 A require that go.mod replaces with a local folder keeps its version. The
