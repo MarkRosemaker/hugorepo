@@ -1,6 +1,7 @@
 package hugorepo
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -65,8 +66,10 @@ esac
 			t.Errorf("the require replaced with ../ moved:\n%s", site)
 		}
 
-		// Tidied each, and vendored only the project that vendors.
+		// Updated until nothing moved, the replaced require set back each
+		// time; then tidied each, and vendored only the project that vendors.
 		want := []string{
+			"mod get -u ./...",
 			"mod get -u ./...",
 			"mod tidy --source exampleSite",
 			"mod tidy --source .",
@@ -74,6 +77,81 @@ esac
 		}
 		if got := calls(t, log); !slices.Equal(got, want) {
 			t.Errorf("hugo ran\n  %q\nwant\n  %q", got, want)
+		}
+	})
+
+	t.Run("a module a newer one brings in moves to its latest", func(t *testing.T) {
+		// What Hugo does: the first update moves dep, whose new version imports
+		// example.com/new, at the version dep requires. Only an update that sees
+		// new among the modules, which takes _vendor/ ignored, moves it on.
+		const brings = `
+case "$*" in "mod get -u ./...")
+	if grep -q 'example.com/dep v0.1.0' go.mod; then
+		sed 's|example.com/dep v0.1.0|example.com/dep v0.2.0|' go.mod > go.mod.new && mv go.mod.new go.mod
+	elif [ "$HUGO_IGNOREVENDORPATHS" = '**' ] && ! grep -q example.com/new go.mod; then
+		echo 'require example.com/new v0.3.0 // indirect' >> go.mod
+	fi
+esac
+`
+
+		repo := newTestRepo(t, "module-x", map[string]string{
+			"go.mod":              rootMod,
+			"_vendor/modules.txt": "# example.com/dep v0.1.0\n",
+		})
+
+		bin, log := fakeTool(t, "hugo", brings)
+		repo.Hugo = bin
+
+		if err := repo.UpdateDependencies(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+
+		if got := readFile(t, repo, "go.mod"); !strings.Contains(got, "example.com/new v0.3.0") {
+			t.Errorf("the module dep brought in did not move on:\n%s", got)
+		}
+
+		want := []string{
+			"mod get -u ./...",
+			"mod get -u ./...",
+			"mod get -u ./...",
+			"mod tidy --source .",
+			"mod vendor --source . --ignoreVendorPaths **",
+		}
+		if got := calls(t, log); !slices.Equal(got, want) {
+			t.Errorf("hugo ran\n  %q\nwant\n  %q", got, want)
+		}
+	})
+
+	t.Run("modules that never settle fail the update", func(t *testing.T) {
+		repo := newTestRepo(t, "module-x", map[string]string{
+			"go.mod":             rootMod,
+			"exampleSite/go.mod": siteMod,
+		})
+
+		// Something new every time, as a module published every second would.
+		bin, log := fakeTool(t, "hugo", `case "$*" in "mod get -u ./...") echo "// $(wc -l < go.mod)" >> go.mod; esac`+"\n")
+		repo.Hugo = bin
+
+		err := repo.UpdateDependencies(t.Context())
+		if want := fmt.Sprintf("the modules still moved after %d updates, in go.mod", maxUpdates); err == nil || err.Error() != want {
+			t.Errorf("err = %v, want %q", err, want)
+		}
+
+		if got := calls(t, log); len(got) != maxUpdates {
+			t.Errorf("hugo ran %d times, want %d: %q", len(got), maxUpdates, got)
+		}
+	})
+
+	t.Run("a go.mod the update leaves unreadable fails it", func(t *testing.T) {
+		repo := newTestRepo(t, "module-x", map[string]string{
+			"go.mod":             rootMod,
+			"exampleSite/go.mod": siteMod,
+		})
+
+		repo.Hugo, _ = fakeTool(t, "hugo", `echo 'require (' > exampleSite/go.mod`+"\n")
+
+		if err := repo.UpdateDependencies(t.Context()); err == nil || !strings.Contains(err.Error(), "parsing exampleSite/go.mod") {
+			t.Errorf("err = %v, want it to name exampleSite/go.mod", err)
 		}
 	})
 
