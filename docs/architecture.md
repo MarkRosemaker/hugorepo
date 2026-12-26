@@ -265,9 +265,15 @@ A failed build's error keeps only the `WARN` and `ERROR` lines of its output.
 
 ## Golden output
 
-After the two builds, `BuildCover` builds the example site once more, and
-each golden test, and compares what they render with their golden output.
-`WriteGolden` builds the same and writes it. A difference is a
+After the two builds, `BuildCover` builds the example site again, and each
+golden test, and compares what they render with their golden output.
+`WriteGolden` builds the same and writes it. Each golden build is two: the
+first renders to memory and writes the project's `hugo_stats.json`, which
+css-bundler's PurgeCSS reads during the second. With one, the pages hung on
+the `hugo_stats.json` in the copy: `WriteGolden` builds a fresh copy, and
+font-google-roboto's committed one listed nothing, so PurgeCSS stripped every
+rule and the golden output linked no stylesheet, while `BuildCover`'s, after
+its two builds, did. A difference is a
 `GoldenError`, one line per page: the first line that differs, a long one cut
 around where it does, or that the page is new or gone.
 
