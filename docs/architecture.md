@@ -60,6 +60,33 @@ Node 22's `fs.existsSync` throws on a path outside the project. browserslist
 before 4.25.2 looks for `package.json` in the example site's parent that way
 and stops the build, so a stale lock is a broken build.
 
+## Google fonts
+
+`UpdateGoogleFont` keeps a font module serving the latest files of a family on
+Google Fonts. It asks Google's CSS API, the one a site's link to Google Fonts
+asks, for each weight from 100 to 900, upright and italic; the API answers 400
+Bad Request for a variant the family lacks. Then it asks for all the variants
+it found at once: asked for one weight, Google serves a file of that weight
+alone, and asked for several, as a site asks, a variable font's one file for
+all of them. Google picks the format by the user agent, and the request is a
+browser's of today, so every file is WOFF2.
+
+Google splits each variant into subsets, a file each with the unicode range it
+covers. Each goes to `assets/fonts/<family>-<version>-<subset>-<style>-<weights>.woff2`,
+the family and version as Google's path to the file names them, and
+`assets/css/<module>.css.tpl` declares them, a block per subset. A site gets a
+subset's block where its `fontSubsets` parameter lists the subset, and only
+latin where it sets none. css-bundler runs the stylesheet as a template and
+publishes the files it links to.
+
+A file already there is not downloaded again, since its name holds the
+version. A font file the stylesheet no longer declares is removed; anything
+else in the folder, such as a licence, stays. The parser fails on a rule it
+cannot read rather than leave it out.
+
+The caller names the family as Google does. The API tells "PT Sans" from "Pt
+Sans", so a module's name cannot give it.
+
 ## Fixing deprecations
 
 `Fix` does to the templates of the repository and of each Hugo project in it,
