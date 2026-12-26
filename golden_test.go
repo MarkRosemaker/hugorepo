@@ -11,29 +11,36 @@ import (
 	"golang.org/x/tools/txtar"
 )
 
-// fakeGolden stands in for Hugo. Only the golden build, the one without git
-// dates, writes pages: one that holds what normalizing replaces and what the
-// build was given, a JSON page and a stylesheet.
+// fakeGolden stands in for Hugo. Every build ends writing hugo_stats.json, and
+// only the golden build, the one without git dates, writes pages, unless it
+// renders to memory: one that holds what normalizing replaces and what the
+// build was given, a JSON page and a stylesheet. The page links the
+// stylesheet only where hugo_stats.json said what it uses as the build began,
+// as PurgeCSS leaves css-bundler nothing to link otherwise.
 const fakeGolden = `
 src=
 dest=
 golden=
+memory=
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--source) src=$2; shift ;;
 	--destination) dest=$2; shift ;;
 	--enableGitInfo=false) golden=1 ;;
+	--renderToMemory) memory=1 ;;
 	esac
 	shift
 done
-[ -n "$golden" ] || exit 0
+stats=$(cat "$src/hugo_stats.json" 2>/dev/null)
+echo '{"used":["link"]}' > "$src/hugo_stats.json"
+[ -n "$golden" ] && [ -z "$memory" ] || exit 0
 target=$(sed -n 's/^replace example.com\/module-x => //p' "$src/go.mod")
 mkdir -p "$dest/posts"
 {
 	echo '<!DOCTYPE html>  '
 	printf '\n'
 	echo '<meta name="generator" content="Hugo 0.173.0">'
-	echo '<link href="/m.min.d2399ce6649c41a6b3a5aa24eb0f2805dca361089961ee5cbdb9d9ad2670c3a9.css" integrity="sha256-0jmc5mScQaazp+Zkn0GmsGozmoJSgrBNQ8yLOK4tP3k=">'
+	case "$stats" in *link*) echo '<link href="/m.min.d2399ce6649c41a6b3a5aa24eb0f2805dca361089961ee5cbdb9d9ad2670c3a9.css" integrity="sha256-0jmc5mScQaazp+Zkn0GmsGozmoJSgrBNQ8yLOK4tP3k=">' ;; esac
 	echo '<img src="/logo_hu_a3c7e58bc15c9024.webp">'
 	echo "minify=$HUGO_MINIFY_MINIFYOUTPUT"
 	echo "tz=$TZ"
@@ -55,8 +62,10 @@ done
 `
 
 // goldenFiles is a module with an example site whose page says it builds the
-// module.
+// module, and whose hugo_stats.json lists nothing, as one committed from a
+// failed build does.
 var goldenFiles = map[string]string{
+	"exampleSite/hugo_stats.json":     "{}\n",
 	"go.mod":                          "module example.com/module-x\n",
 	"layouts/partials/x.html":         "x",
 	"exampleSite/go.mod":              "module example.com/module-x/exampleSite\n\nrequire example.com/module-x v0.0.0\n\nreplace example.com/module-x => ../\n",
@@ -109,22 +118,42 @@ func TestWriteGolden(t *testing.T) {
 		}
 	}
 
+	// Twice: the first to memory, for hugo_stats.json, then the same to disk.
 	runs := calls(t, log)
-	if len(runs) != 1 {
-		t.Fatalf("hugo ran %d times, want once: %q", len(runs), runs)
+	if len(runs) != 2 {
+		t.Fatalf("hugo ran %d times, want twice: %q", len(runs), runs)
+	}
+
+	if want := runs[1] + " --renderToMemory"; runs[0] != want {
+		t.Errorf("first golden build = %q, want %q", runs[0], want)
 	}
 
 	for _, flag := range []string{
 		"--clock 2000-01-01T00:00:00Z", "--buildFuture", "--buildExpired", "--enableGitInfo=false",
 		"--ignoreVendorPaths example.com/module-x", "--noBuildLock",
 	} {
-		if !strings.Contains(runs[0], flag) {
-			t.Errorf("golden build = %q, want %s", runs[0], flag)
+		if !strings.Contains(runs[1], flag) {
+			t.Errorf("golden build = %q, want %s", runs[1], flag)
 		}
 	}
 
-	if strings.Contains(runs[0], "--minify") {
-		t.Errorf("golden build = %q, which minifies", runs[0])
+	if strings.Contains(runs[1], "--minify") || strings.Contains(runs[1], "--renderToMemory") {
+		t.Errorf("golden build = %q, which minifies or writes nothing", runs[1])
+	}
+}
+
+// TestWriteGoldenFailsWithItsFirstBuild: a golden build that fails as it
+// renders to memory fails the write with what Hugo said, and writes nothing.
+func TestWriteGoldenFailsWithItsFirstBuild(t *testing.T) {
+	repo := newTestRepo(t, "module-x", goldenFiles)
+	repo.Hugo, _ = fakeTool(t, "hugo", `case "$*" in *--renderToMemory*) echo 'ERROR render of "/" failed'; exit 1 ;; esac`+"\n"+fakeGolden)
+
+	if err := repo.WriteGolden(t.Context()); err == nil || !strings.Contains(err.Error(), `render of "/" failed`) {
+		t.Errorf("err = %v, want Hugo's error", err)
+	}
+
+	if files := snapshot(t, repo); files["exampleSite/golden/index.html"] != "" || files["exampleSite/golden/old/gone.xml"] == "" {
+		t.Error("the failed write changed the golden output")
 	}
 }
 
@@ -139,9 +168,9 @@ func TestBuildCoverComparesGolden(t *testing.T) {
 		t.Fatalf("BuildCover() against what WriteGolden wrote = %v", err)
 	}
 
-	// the two builds of the coverage, then the golden one
-	if runs := calls(t, log); len(runs) != 1+3 {
-		t.Errorf("hugo ran %d times, want 3 after WriteGolden's: %q", len(runs)-1, runs[1:])
+	// the two builds of the coverage, then the golden two
+	if runs := calls(t, log); len(runs) != 2+4 {
+		t.Errorf("hugo ran %d times, want 4 after WriteGolden's 2: %q", len(runs)-2, runs[2:])
 	}
 
 	writeFiles(t, repo, map[string]string{
