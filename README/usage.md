@@ -81,6 +81,7 @@ err = repo.MigrateSass(ctx)              // rewrite what Dart Sass deprecated in
 err = repo.UpdateDependencies(ctx)       // hugo mod get -u ./... until settled, tidy, vendor, npm locks
 coverage, err := repo.BuildCover(ctx)    // strict build of exampleSite, template coverage, golden output
 err = repo.WriteGolden(ctx)              // write the golden output of exampleSite and testdata/*.txtar
+err = repo.BuildSite(ctx, dest)          // build a site into dest as it is served, in a copy of the repository
 ```
 
 `hugo` has to be installed, and so do `gotmplfmt` for `Format`, `sass-migrator` for `MigrateSass`, and `npm` where the

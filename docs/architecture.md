@@ -265,6 +265,15 @@ v0.172's `source "<path>"` and v0.140's `source file <path>`.
 
 A failed build's error keeps only the `WARN` and `ERROR` lines of its output.
 
+## A site's build
+
+`BuildSite` builds the repository itself, a site, into a folder of the caller's:
+in a copy as `BuildCover` makes it, with the npm packages installed, minified
+and with `--cleanDestinationDir`, so the folder holds nothing but what the
+build wrote. It builds twice, the second build pruning the CSS by the
+`hugo_stats.json` the first wrote, and is not strict: a site's warnings, such
+as a link that no longer answers, do not fail it.
+
 ## Golden output
 
 After the two builds, `BuildCover` builds the example site again, and each
