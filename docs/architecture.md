@@ -40,10 +40,12 @@ theme-docsy's does font-font-awesome.
 every Hugo project under it, such as the example site. `hugo mod get` hands its
 arguments to `go get`, so it takes no `--source`; `./...` is how it reaches
 them. Then `hugo mod tidy --source <dir>` for each project, and `hugo mod
-vendor --ignoreVendorPaths '**'` where the project already has `_vendor/`.
-Hugo takes a module from `_vendor/` wherever it is there, the vendor command
-too, so without the flag it writes back what was vendored: go.mod moves and
-`_vendor/` stays.
+vendor` where the project already has `_vendor/`, both with
+`--ignoreVendorPaths '**'`. Hugo takes a module from `_vendor/` wherever it
+is there, as it was before the update. Tidying parses the templates, so
+without the flag it fails on a vendored module written for an older Hugo,
+though its latest version is fine; and the vendor command writes back what
+was vendored: go.mod moves and `_vendor/` stays.
 
 The update runs until it moves nothing, ten times at most before it fails
 naming the go.mod files still moving. Hugo lists the modules active before it

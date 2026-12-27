@@ -71,8 +71,8 @@ esac
 		want := []string{
 			"mod get -u ./...",
 			"mod get -u ./...",
-			"mod tidy --source exampleSite",
-			"mod tidy --source .",
+			"mod tidy --source exampleSite --ignoreVendorPaths **",
+			"mod tidy --source . --ignoreVendorPaths **",
 			"mod vendor --source . --ignoreVendorPaths **",
 		}
 		if got := calls(t, log); !slices.Equal(got, want) {
@@ -114,7 +114,7 @@ esac
 			"mod get -u ./...",
 			"mod get -u ./...",
 			"mod get -u ./...",
-			"mod tidy --source .",
+			"mod tidy --source . --ignoreVendorPaths **",
 			"mod vendor --source . --ignoreVendorPaths **",
 		}
 		if got := calls(t, log); !slices.Equal(got, want) {
