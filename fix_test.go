@@ -33,6 +33,11 @@ func TestFixText(t *testing.T) {
 			`{{ range $k, $v := hugo.Data.ai.extensions }}{{ end }}{{ hugo.Data.links }}{{ hugo.Data }}`,
 		},
 		{
+			"whether Hugo is serving, wherever the site came from",
+			`{{ if site.IsServer }}{{ end }}{{ if and .X $.Site.IsServer }}{{ end }}{{ .Page.Site.IsServer }}{{ .Other.IsServer }}`,
+			`{{ if hugo.IsServer }}{{ end }}{{ if and .X hugo.IsServer }}{{ end }}{{ hugo.IsServer }}{{ .Other.IsServer }}`,
+		},
+		{
 			"the sites of a site or a page",
 			`{{ range site.Sites }}{{ end }}{{ .Site.Sites }}{{ .Page.Sites }}`,
 			`{{ range hugo.Sites }}{{ end }}{{ hugo.Sites }}{{ hugo.Sites }}`,
