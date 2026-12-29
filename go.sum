@@ -1,5 +1,5 @@
-github.com/MarkRosemaker/ghrepo v0.0.0-20261226014248-3354be4300f9 h1:MZEksyGe1av19xC422Kf8Z/8rwPqqFXXKrBhs1WCrK8=
-github.com/MarkRosemaker/ghrepo v0.0.0-20261226014248-3354be4300f9/go.mod h1:T3rOiBtDU3qO1OzTtoYCgTHCwJnT4Entx2oCxEfyeKI=
+github.com/MarkRosemaker/ghrepo v0.0.0-20261229180848-93f6d82632bf h1:IBg+v6+bgO+ajG7L8mfacw/grppvZhrTaanpV1OTjto=
+github.com/MarkRosemaker/ghrepo v0.0.0-20261229180848-93f6d82632bf/go.mod h1:T3rOiBtDU3qO1OzTtoYCgTHCwJnT4Entx2oCxEfyeKI=
 github.com/MarkRosemaker/tmplkit v0.0.0-20261227022014-ba5788d20a51 h1:WgxK3z6OMv3Y4VbsMJo2i/3trlaL+bRJynDBoNvirYY=
 github.com/MarkRosemaker/tmplkit v0.0.0-20261227022014-ba5788d20a51/go.mod h1:R1btyvxcDZAA8a2tpCA8WWzJvoxH6JkNdtkvbYMbBe8=
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
