@@ -1,7 +1,7 @@
-github.com/MarkRosemaker/ghrepo v0.0.0-20261229204617-f039e9d39351 h1:WOzszKEItkJiOZNz7DYsMsKzyCQzJ19i8J29wkFBB68=
-github.com/MarkRosemaker/ghrepo v0.0.0-20261229204617-f039e9d39351/go.mod h1:T3rOiBtDU3qO1OzTtoYCgTHCwJnT4Entx2oCxEfyeKI=
-github.com/MarkRosemaker/tmplkit v0.0.0-20261227022014-ba5788d20a51 h1:WgxK3z6OMv3Y4VbsMJo2i/3trlaL+bRJynDBoNvirYY=
-github.com/MarkRosemaker/tmplkit v0.0.0-20261227022014-ba5788d20a51/go.mod h1:R1btyvxcDZAA8a2tpCA8WWzJvoxH6JkNdtkvbYMbBe8=
+github.com/MarkRosemaker/ghrepo v0.0.0-20261231230134-83b156d3dcd7 h1:u4VtjcIqOrdBhTMtnKd2j17d/S/ooIOxyG65osjfxjc=
+github.com/MarkRosemaker/ghrepo v0.0.0-20261231230134-83b156d3dcd7/go.mod h1:T3rOiBtDU3qO1OzTtoYCgTHCwJnT4Entx2oCxEfyeKI=
+github.com/MarkRosemaker/tmplkit v0.0.0-20261231230128-14ab847f603c h1:N8pM9CjMxKlJwsHcTU1PFaC5kAPEW1zMbCBGeIsb8Eg=
+github.com/MarkRosemaker/tmplkit v0.0.0-20261231230128-14ab847f603c/go.mod h1:R1btyvxcDZAA8a2tpCA8WWzJvoxH6JkNdtkvbYMbBe8=
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/Microsoft/go-winio v0.6.4 h1:kJF2pamtYCWXf0xAT8sAkwKC0pMl2HYBrRPHAqyUc+g=
