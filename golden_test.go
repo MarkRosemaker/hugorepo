@@ -400,6 +400,8 @@ func TestNormalize(t *testing.T) {
 		{"a  \n\n\t\nb\r\n", "a\nb\n"},
 		{"/f.en.min.cf7e7dfac17fc372013f21bd760d9dfa0f04cd768edd4052ab9e5f42ea1066e6.js", "/f.en.min.{hash}.js\n"},
 		{"/favicon-16x16.jpg_14766749592818970967", "/favicon-16x16.jpg_{hash}\n"},
+		// a processed image's hash whose leading zero Hugo left out
+		{"/a_hu_8661cef4cd92376.png", "/a_hu_{hash}.png\n"},
 		{`integrity="sha384-oqVuAfXRKap7fdgcCY5uykM6+R9GqQ8K/uxy9rx7HNQlGYl1kPzQho1wx4JwY8wC"`, `integrity="{integrity}"` + "\n"},
 		{`integrity="sha256-z359&#43;sF/w3IBP&#43;Aqh9CTsKb2niq8IblnKm9DrAkzcxzIlV4LOWyFmM="`, `integrity="{integrity}"` + "\n"},
 		{"Built with Hugo 0.173.0.", "Built with Hugo {version}.\n"},
