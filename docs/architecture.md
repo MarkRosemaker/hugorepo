@@ -258,9 +258,12 @@ track the last two. A clone a test left dirty would have its changes blamed on
 the next task.
 
 The coverage is the share of the files in the repository's own `layouts/`
-that the first build did not report unused, to one decimal: 100 with no
-templates, 0 with no example site. Templates of the example site and of
-imported modules do not count. Both wordings of the warning are read: Hugo
+that a build used, to one decimal: 100 with no templates, 0 with no example
+site. The builds are the first and each golden test's first, which lists
+unused templates too, so a template counts as unused only where every one of
+them reports it. An example site stays small, and a template it leaves
+unused gets a golden test of its own, as [Golden output](#golden-output)
+says. Templates of the example site and of imported modules do not count. Both wordings of the warning are read: Hugo
 v0.172's `source "<path>"` and v0.140's `source file <path>`.
 
 A failed build's error keeps only the `WARN` and `ERROR` lines of its output.
@@ -280,7 +283,8 @@ After the two builds, `BuildCover` builds the example site again, and each
 golden test, and compares what they render with their golden output.
 `WriteGolden` builds the same and writes it. Each golden build is two: the
 first renders to memory and writes the project's `hugo_stats.json`, which
-css-bundler's PurgeCSS reads during the second. With one, the pages hung on
+css-bundler's PurgeCSS reads during the second, and lists the templates no
+page used, which [the coverage](#the-build-test) counts. With one, the pages hung on
 the `hugo_stats.json` in the copy: `WriteGolden` builds a fresh copy, and
 font-google-roboto's committed one listed nothing, so PurgeCSS stripped every
 rule and the golden output linked no stylesheet, while `BuildCover`'s, after

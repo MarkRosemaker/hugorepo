@@ -16,25 +16,42 @@ import (
 // renders to memory: one that holds what normalizing replaces and what the
 // build was given, a JSON page and a stylesheet. The page links the
 // stylesheet only where hugo_stats.json said what it uses as the build began,
-// as PurgeCSS leaves css-bundler nothing to link otherwise.
+// as PurgeCSS leaves css-bundler nothing to link otherwise. Asked for the
+// unused templates, and logging warnings, it names those of the module's
+// partials a, b and c that the module has: the example site leaves a and b
+// unused, a golden test b and c.
 const fakeGolden = `
 src=
 dest=
 golden=
 memory=
+level=
+unused=
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--source) src=$2; shift ;;
 	--destination) dest=$2; shift ;;
 	--enableGitInfo=false) golden=1 ;;
 	--renderToMemory) memory=1 ;;
+	--logLevel) level=$2; shift ;;
+	--printUnusedTemplates) unused=1 ;;
 	esac
 	shift
 done
+target=$(sed -n 's/^replace example.com\/module-x => //p' "$src/go.mod")
+if [ -n "$unused" ] && [ "$level" != error ]; then
+	case "$target" in
+	../) root=$(dirname "$src"); left="a b" ;;
+	*) root=$target; left="b c" ;;
+	esac
+	for t in $left; do
+		[ -f "$root/layouts/partials/$t.html" ] &&
+			echo "WARN  Template /_partials/$t.html is unused, source \"$root/layouts/partials/$t.html\""
+	done
+fi
 stats=$(cat "$src/hugo_stats.json" 2>/dev/null)
 echo '{"used":["link"]}' > "$src/hugo_stats.json"
 [ -n "$golden" ] && [ -z "$memory" ] || exit 0
-target=$(sed -n 's/^replace example.com\/module-x => //p' "$src/go.mod")
 mkdir -p "$dest/posts"
 {
 	echo '<!DOCTYPE html>  '
@@ -118,13 +135,19 @@ func TestWriteGolden(t *testing.T) {
 		}
 	}
 
-	// Twice: the first to memory, for hugo_stats.json, then the same to disk.
+	// Twice: the first to memory, for hugo_stats.json and the unused
+	// templates, then the same to disk, logging errors only.
 	runs := calls(t, log)
 	if len(runs) != 2 {
 		t.Fatalf("hugo ran %d times, want twice: %q", len(runs), runs)
 	}
 
-	if want := runs[1] + " --renderToMemory"; runs[0] != want {
+	common, ok := strings.CutSuffix(runs[1], " --logLevel error")
+	if !ok {
+		t.Errorf("golden build = %q, want it to log errors only", runs[1])
+	}
+
+	if want := common + " --renderToMemory --logLevel warn --printUnusedTemplates"; runs[0] != want {
 		t.Errorf("first golden build = %q, want %q", runs[0], want)
 	}
 
@@ -308,6 +331,54 @@ func TestGoldenTests(t *testing.T) {
 	}
 	if !slices.Equal(goldenErr.Diffs, want) {
 		t.Errorf("diffs =\n%s\nwant\n%s", strings.Join(goldenErr.Diffs, "\n"), strings.Join(want, "\n"))
+	}
+}
+
+// TestBuildCoverCountsGoldenTests: a template the example site leaves unused
+// counts as used where a golden test uses it, and as unused only where every
+// build leaves it so.
+func TestBuildCoverCountsGoldenTests(t *testing.T) {
+	files := maps.Clone(goldenFiles)
+	delete(files, "exampleSite/golden/old/gone.xml")
+
+	for _, name := range []string{"a", "b", "c"} {
+		files["layouts/partials/"+name+".html"] = name
+	}
+
+	repo, log := newGoldenRepo(t, files)
+
+	// The example site leaves a and b of x, a, b and c unused.
+	if cov, err := repo.BuildCover(t.Context()); err != nil || cov != 50 {
+		t.Fatalf("BuildCover() = %v, %v, want 50 without a golden test", cov, err)
+	}
+
+	writeFiles(t, repo, map[string]string{"testdata/small.txtar": archive})
+
+	if err := repo.WriteGolden(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	// The golden test uses a, and leaves b and c unused: only b is left
+	// unused by both.
+	if cov, err := repo.BuildCover(t.Context()); err != nil || cov != 75 {
+		t.Errorf("BuildCover() = %v, %v, want 75 with the golden test", cov, err)
+	}
+
+	// A golden test that fails still counts, for the coverage BuildCover
+	// returns with the GoldenError.
+	writeFiles(t, repo, map[string]string{
+		"testdata/small.txtar": strings.Replace(readFile(t, repo, "testdata/small.txtar"), "a golden test\n-- golden", "a changed test\n-- golden", 1),
+	})
+
+	cov, err := repo.BuildCover(t.Context())
+	if _, ok := errors.AsType[GoldenError](err); !ok || cov != 75 {
+		t.Errorf("BuildCover() = %v, %v, want 75 and a GoldenError", cov, err)
+	}
+
+	for _, run := range calls(t, log) {
+		if strings.Contains(run, "--renderToMemory") && !strings.Contains(run, "--printUnusedTemplates") {
+			t.Errorf("golden build to memory = %q, which lists no unused templates", run)
+		}
 	}
 }
 
