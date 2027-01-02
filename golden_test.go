@@ -457,3 +457,22 @@ func TestFirstDiff(t *testing.T) {
 		})
 	}
 }
+
+// Golden output written before normalize made a placeholder of a short image
+// hash holds the hash itself, as module-images' did, and still matches a
+// build's page; a page that differs in more still differs.
+func TestCompareGoldenNormalizesTheGoldenOutput(t *testing.T) {
+	want := map[string][]byte{
+		"a.html": []byte("<source srcset=\"/a_hu_333af9a8fa57dda.webp\">\n"),
+		"b.html": []byte("<img src=\"/b_hu_333af9a8fa57dda.png\" alt=\"old\">\n"),
+	}
+	got := map[string][]byte{
+		"a.html": normalize([]byte("<source srcset=\"/a_hu_e51d3a8f0c2b4d7.webp\">\n")),
+		"b.html": normalize([]byte("<img src=\"/b_hu_e51d3a8f0c2b4d7.png\" alt=\"new\">\n")),
+	}
+
+	diffs := compareGolden("g/", want, got)
+	if len(diffs) != 1 || !strings.HasPrefix(diffs[0], "g/b.html: ") {
+		t.Errorf("diffs = %q, want only b.html", diffs)
+	}
+}
